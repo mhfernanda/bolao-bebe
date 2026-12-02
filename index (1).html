@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <base target="_top">
+  <meta charset="UTF-8">
+  <style>
+    :root {
+      --paper: #f2eadb;
+      --ink: #292b28;
+      --moss: #697354;
+      --clay: #b96842;
+      --plum: #49384f;
+      --line: #d8cbb7;
+      --white: #fffdf8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 28px 14px 50px;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 10% 5%, rgba(185,104,66,.12), transparent 25%),
+        radial-gradient(circle at 90% 15%, rgba(73,56,79,.10), transparent 25%),
+        var(--paper);
+      font-family: Georgia, "Times New Roman", serif;
+    }
+    .wrap { max-width: 760px; margin: 0 auto; }
+    header { text-align: center; margin-bottom: 20px; }
+    .eyebrow {
+      color: var(--moss); text-transform: uppercase; letter-spacing: .16em;
+      font: 700 11px Arial, sans-serif;
+    }
+    h1 { font-size: clamp(32px, 7vw, 48px); margin: 8px 0; color: var(--plum); }
+    .subtitle { font: 15px Arial, sans-serif; color: #625c52; margin: 0; }
+    .tile-strip {
+      display: flex; justify-content: center; gap: 7px; margin: 20px auto;
+    }
+    .tile {
+      width: 43px; height: 43px; border: 1px solid rgba(41,43,40,.16);
+      border-radius: 8px; display: grid; place-items: center; font-size: 20px;
+      background: #e2d7c3; box-shadow: 0 2px 0 rgba(41,43,40,.08);
+    }
+    .tile:nth-child(2n) { background: #d5d9c4; }
+    .tile:nth-child(3n) { background: #e8c8ae; }
+    .panel {
+      background: var(--white); border: 1px solid var(--line);
+      border-radius: 18px; padding: clamp(18px, 4vw, 28px);
+      box-shadow: 0 10px 28px rgba(48,39,29,.07); margin-bottom: 16px;
+    }
+    .panel h2 { color: var(--plum); margin: 0 0 18px; font-size: 23px; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .field { margin-bottom: 14px; }
+    label { display: block; font: 700 13px Arial, sans-serif; margin-bottom: 7px; }
+    input, select {
+      width: 100%; min-height: 45px; border: 1px solid var(--line);
+      border-radius: 10px; padding: 10px 12px; background: #fffefa;
+      color: var(--ink); font: 15px Arial, sans-serif;
+    }
+    input:focus, select:focus { outline: 2px solid rgba(105,115,84,.25); border-color: var(--moss); }
+    .hint { font: 12px Arial, sans-serif; color: #777064; margin-top: 5px; }
+    button {
+      border: 0; border-radius: 11px; padding: 12px 18px; cursor: pointer;
+      background: var(--moss); color: white; font: 700 14px Arial, sans-serif;
+    }
+    button:hover { filter: brightness(.94); }
+    button.secondary { background: #e9e1d4; color: var(--plum); border: 1px solid var(--line); }
+    button.clay { background: var(--clay); }
+    .actions { display: flex; gap: 9px; flex-wrap: wrap; align-items: center; }
+    .status { font: 14px Arial, sans-serif; margin-top: 12px; }
+    .status.error { color: #a33d32; }
+    .status.ok { color: #46613d; }
+    .hidden { display: none !important; }
+    .rules { line-height: 1.55; font: 14px/1.55 Arial, sans-serif; }
+    .rules h3 { color: var(--plum); margin: 16px 0 5px; font: 700 15px Arial, sans-serif; }
+    .rules p, .rules ul { margin: 5px 0; }
+    .ranking-row {
+      display: flex; justify-content: space-between; gap: 12px; align-items: center;
+      padding: 12px 0; border-bottom: 1px solid #eee6da; font: 14px Arial, sans-serif;
+    }
+    .ranking-row:last-child { border-bottom: 0; }
+    .rank-name { display: flex; gap: 10px; align-items: center; }
+    .meeple {
+      width: 29px; height: 29px; display: grid; place-items: center;
+      border-radius: 9px; background: #e5eadb; color: var(--moss);
+    }
+    .points { font-weight: 700; color: var(--plum); white-space: nowrap; }
+    .muted { color: #777064; font: 13px/1.5 Arial, sans-serif; }
+    .admin-box { border-top: 1px dashed var(--line); margin-top: 18px; padding-top: 16px; }
+    .admin-box summary { cursor: pointer; color: var(--plum); font: 700 13px Arial, sans-serif; }
+    footer { text-align: center; color: #827968; font: 11px Arial, sans-serif; margin-top: 20px; }
+    @media (max-width: 560px) {
+      .grid { grid-template-columns: 1fr; gap: 0; }
+      .panel { border-radius: 14px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <header>
+      <div class="eyebrow">Uma pequena disputa de palpites</div>
+      <h1>É guri ou guria?</h1>
+      <p class="subtitle">Faça suas apostas e veja quem chega mais perto.</p>
+      <div class="tile-strip" aria-hidden="true">
+        <div class="tile">🏡</div><div class="tile">🌿</div><div class="tile">🎲</div>
+        <div class="tile">🎃</div><div class="tile">🦇</div>
+      </div>
+    </header>
+
+    <section class="panel" id="formPanel">
+      <h2>Seu palpite</h2>
+      <form id="betForm">
+        <div class="field">
+          <label for="name">Seu nome</label>
+          <input id="name" name="name" maxlength="60" required placeholder="Como devemos identificar você?">
+        </div>
+
+        <div class="field">
+          <label for="sex">É guri ou guria?</label>
+          <select id="sex" name="sex" required>
+            <option value="">Escolha seu palpite</option>
+            <option value="Guri">Guri</option>
+            <option value="Guria">Guria</option>
+          </select>
+        </div>
+
+        <div class="grid">
+          <div class="field">
+            <label for="date">Data prevista</label>
+            <input id="date" name="date" type="date" required>
+          </div>
+          <div class="field">
+            <label for="time">Horário previsto</label>
+            <input id="time" name="time" type="time" required>
+          </div>
+          <div class="field">
+            <label for="weight">Peso (em gramas)</label>
+            <input id="weight" name="weight" type="number" min="500" max="6000" step="1" required placeholder="Ex.: 3250">
+          </div>
+          <div class="field">
+            <label for="length">Comprimento (em centímetros)</label>
+            <input id="length" name="length" type="number" min="0.1" step="0.1" required placeholder="Ex.: 49">
+            <div class="hint">Não há limite máximo definido.</div>
+          </div>
+        </div>
+
+        <div class="actions">
+          <button type="submit" id="submitButton">Enviar meu palpite</button>
+          <button type="button" class="secondary" onclick="toggleRules()">Ver regras</button>
+        </div>
+        <div id="formStatus" class="status" role="status"></div>
+      </form>
+    </section>
+
+    <section class="panel hidden" id="closedPanel">
+      <h2>Palpites encerrados</h2>
+      <p class="muted">O prazo para enviar palpites terminou. Agora é aguardar os resultados!</p>
+    </section>
+
+    <section class="panel hidden" id="rulesPanel">
+      <div class="actions" style="justify-content:space-between">
+        <h2 style="margin:0">Regras da brincadeira</h2>
+        <button type="button" class="secondary" onclick="toggleRules()">Fechar</button>
+      </div>
+      <div class="rules">
+        <h3>1. Faça seu palpite</h3>
+        <p>Cada pessoa pode enviar um único palpite com sexo, data, horário, peso e comprimento do bebê. Depois de enviado, não será possível alterá-lo.</p>
+
+        <h3>2. Prazo</h3>
+        <p>As apostas serão encerradas no prazo definido pela organização.</p>
+
+        <h3>3. Pontuação</h3>
+        <ul>
+          <li>Sexo correto: <b>10 pontos</b>.</li>
+          <li>Em cada categoria (data, horário, peso e comprimento), os três palpites mais próximos recebem: 1º lugar <b>15 pontos</b>, 2º lugar <b>10 pontos</b> e 3º lugar <b>5 pontos</b>.</li>
+          <li>Data exata: <b>+5 pontos</b>.</li>
+          <li>Horário com diferença de até 10 minutos, para mais ou para menos: <b>+5 pontos</b>.</li>
+        </ul>
+
+        <h3>4. Como são calculadas as diferenças?</h3>
+        <ul>
+          <li>Data: diferença em dias.</li>
+          <li>Horário: diferença em minutos.</li>
+          <li>Peso: diferença em gramas.</li>
+          <li>Comprimento: diferença em centímetros.</li>
+        </ul>
+        <p>Em caso de empate, todos recebem os pontos daquela colocação e as posições seguintes são puladas. Exemplo: dois participantes empatados em 1º recebem 15 pontos cada; o próximo fica em 3º e recebe 5 pontos.</p>
+
+        <h3>5. Ranking</h3>
+        <p>Após a revelação do sexo, será divulgado um ranking parcial. O ranking final sai depois do nascimento.</p>
+
+        <h3>6. Prêmio</h3>
+        <p>Quem tiver a maior pontuação geral ganha um prêmio simbólico. Em caso de empate, vence quem tiver mais primeiros lugares nas categorias. Se continuar empatado, o prêmio será dividido.</p>
+      </div>
+    </section>
+
+    <section class="panel hidden" id="rankingPanel">
+      <h2 id="rankingTitle">Classificação</h2>
+      <p id="rankingIntro" class="muted"></p>
+      <div id="rankingList"></div>
+    </section>
+
+    <section class="panel">
+      <h2>Participação</h2>
+      <p id="totalCount" class="muted">Carregando...</p>
+      <section id="participantsPanel" class="hidden" style="margin-top:18px">
+        <h2 style="font-size:19px">Quem participou</h2>
+        <p class="muted">Depois da revelação, todos os nomes e palpites ficam visíveis.</p>
+        <div id="participantsList"></div>
+      </section>
+    </section>
+
+    <footer>Feito para reunir palpites, diversão e uma boa dose de sorte.</footer>
+  </main>
+
+  <script>
+    // CONFIGURAÇÃO: substitua pelos dados do seu projeto Supabase.
+    const SUPABASE_URL = 'COLE_AQUI_A_PROJECT_URL';
+    const SUPABASE_ANON_KEY = 'COLE_AQUI_A_PUBLISHABLE_OU_ANON_KEY';
+
+    function showStatus(id, message, isError) {
+      const el = document.getElementById(id);
+      el.textContent = message || '';
+      el.className = 'status ' + (isError ? 'error' : 'ok');
+    }
+
+    function toggleRules() {
+      document.getElementById('rulesPanel').classList.toggle('hidden');
+    }
+
+    async function supabaseRpc(functionName, body) {
+      if (SUPABASE_URL.startsWith('COLE_AQUI') || SUPABASE_ANON_KEY.startsWith('COLE_AQUI')) {
+        throw new Error('A conexão com o banco ainda não foi configurada.');
+      }
+      const response = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${functionName}`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'apikey': SUPABASE_ANON_KEY,
+          'Authorization': `Bearer ${SUPABASE_ANON_KEY}`
+        },
+        body: JSON.stringify(body || {})
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(result.message || result.details || 'Não foi possível comunicar com o banco.');
+      return result;
+    }
+
+    document.getElementById('betForm').addEventListener('submit', async function(event) {
+      event.preventDefault();
+      const button = document.getElementById('submitButton');
+      button.disabled = true;
+      button.textContent = 'Enviando...';
+
+      const payload = {
+        p_name: document.getElementById('name').value.trim(),
+        p_sex: document.getElementById('sex').value,
+        p_date: document.getElementById('date').value,
+        p_time: document.getElementById('time').value,
+        p_weight: Number(document.getElementById('weight').value),
+        p_length: Number(document.getElementById('length').value)
+      };
+
+      try {
+        const result = await supabaseRpc('submit_bet', payload);
+        showStatus('formStatus', result.message || 'Palpite registrado com sucesso!', false);
+        document.getElementById('betForm').reset();
+        await refreshPublicData();
+      } catch (error) {
+        showStatus('formStatus', error.message || 'Não foi possível enviar o palpite.', true);
+      } finally {
+        button.disabled = false;
+        button.textContent = 'Enviar meu palpite';
+      }
+    });
+
+    async function refreshPublicData() {
+      try {
+        const data = await supabaseRpc('get_public_data', {});
+        renderPublicData(data);
+      } catch (error) {
+        document.getElementById('totalCount').textContent = error.message || 'Não foi possível carregar os dados.';
+      }
+    }
+
+    function renderPublicData(data) {
+      const total = Number(data.total || 0);
+      document.getElementById('totalCount').textContent =
+        total + (total === 1 ? ' palpite registrado.' : ' palpites registrados.');
+
+      document.getElementById('formPanel').classList.toggle('hidden', !!data.closed);
+      document.getElementById('closedPanel').classList.toggle('hidden', !data.closed);
+
+      const panel = document.getElementById('participantsPanel');
+      const list = document.getElementById('participantsList');
+      list.replaceChildren();
+      panel.classList.toggle('hidden', !data.revealed);
+
+      if (data.revealed && Array.isArray(data.participants)) {
+        data.participants.forEach((person, index) => {
+          const row = document.createElement('div');
+          row.className = 'ranking-row';
+          const name = document.createElement('span');
+          name.textContent = `${index + 1}. ${person.name}`;
+          const guess = document.createElement('span');
+          guess.className = 'points';
+          guess.textContent = person.sex;
+          row.append(name, guess);
+          list.appendChild(row);
+        });
+      }
+    }
+
+    refreshPublicData();
+  </script>
+</body>
+</html>
